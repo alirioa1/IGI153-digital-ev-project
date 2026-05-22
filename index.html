@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Digital Evangelism Initiative — Phased Roadmap Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#1B3A6B;--navy2:#0F2548;--teal:#0F6E56;--teal2:#E1F5EE;
+  --blue:#185FA5;--blue2:#E6F1FB;--amber:#854F0B;--amber2:#FAEEDA;
+  --green:#3B6D11;--green2:#EAF3DE;--cream:#F8F5EF;--paper:#FFFFF8;
+  --ink:#1A1A1A;--muted:#5C5C5C;--rule:#D4C9B8;--gold:#C4952A;
+  --p1:#185FA5;--p2:#0F6E56;--p3:#854F0B;--p4:#3B6D11;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Source Sans 3',sans-serif;background:var(--cream);color:var(--ink);font-size:15px;line-height:1.65}
+.df{font-family:'Playfair Display',serif}
+.page{max-width:980px;margin:0 auto;padding:0 20px 60px}
+
+.hdr{background:var(--navy2);color:#fff;padding:32px 40px 28px;position:relative;overflow:hidden}
+.hdr::before{content:'';position:absolute;top:0;right:0;width:300px;height:100%;background:linear-gradient(135deg,transparent,rgba(196,149,42,.1))}
+.hdr-eye{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:8px;font-weight:600}
+.hdr-title{font-family:'Playfair Display',serif;font-size:clamp(24px,4vw,38px);font-weight:700;line-height:1.15;color:#fff;margin-bottom:6px}
+.hdr-sub{font-size:14px;color:rgba(255,255,255,.65);font-weight:300}
+.hdr-meta{margin-top:14px;display:flex;gap:24px;flex-wrap:wrap;font-size:12px;color:rgba(255,255,255,.45)}
+.hdr-meta strong{color:rgba(255,255,255,.75)}
+.gold-rule{height:3px;background:var(--gold);margin-bottom:32px}
+.thin-rule{height:1px;background:var(--rule);margin:28px 0}
+.sec-label{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);font-weight:600;margin-bottom:4px}
+.sec-title{font-family:'Playfair Display',serif;font-size:20px;font-weight:600;color:var(--navy);margin-bottom:14px}
+
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);margin-bottom:36px}
+.kpi{background:var(--paper);padding:18px 16px}
+.kpi-label{font-size:10px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);font-weight:600;margin-bottom:4px;line-height:1.3}
+.kpi-val{font-family:'Playfair Display',serif;font-size:clamp(22px,3vw,32px);font-weight:700;line-height:1}
+.kpi-sub{font-size:11px;color:var(--muted);margin-top:3px;line-height:1.35}
+
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.tab{font-size:12px;padding:6px 14px;border-radius:4px;border:0.5px solid var(--rule);background:var(--paper);color:var(--muted);cursor:pointer;transition:all .15s;font-family:'Source Sans 3',sans-serif}
+.tab:hover{background:var(--blue2)}
+.tab.active{color:#fff;border-color:transparent}
+
+.pcard{background:var(--paper);border:0.5px solid var(--rule);border-radius:6px;padding:18px 20px;margin-bottom:24px}
+.pcard-hdr{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.pcard-title{font-size:15px;font-weight:600}
+.pcard-meta{font-size:12px;color:var(--muted)}
+.pstat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-bottom:14px}
+.pstat{background:var(--cream);border-radius:4px;padding:10px 12px}
+.pstat-label{font-size:9.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:2px}
+.pstat-val{font-size:17px;font-weight:600}
+.prose{font-size:13.5px;color:var(--muted);line-height:1.65;margin-bottom:10px}
+.prose strong{color:var(--ink);font-weight:600}
+.pills{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.pill{font-size:11px;padding:2px 8px;border-radius:20px;background:var(--cream);border:0.5px solid var(--rule);color:var(--muted)}
+.pill.h{background:#FCEBEB;color:#791F1F;border-color:#F09595}
+.pill.m{background:#FAEEDA;color:#633806;border-color:#FAC775}
+.pill-note{font-size:10.5px;color:var(--muted);margin-top:5px}
+
+.vital-legend{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:10px;font-size:12px;color:var(--muted);padding:8px 12px;background:var(--paper);border:0.5px solid var(--rule);border-radius:4px}
+.vital-legend span{display:flex;align-items:center;gap:5px}
+.vlsq{width:10px;height:10px;border-radius:2px;flex-shrink:0}
+.chart-row{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:28px}
+.chart-block{background:var(--paper);border:0.5px solid var(--rule);border-radius:6px;padding:14px 16px}
+.chart-block-full{background:var(--paper);border:0.5px solid var(--rule);border-radius:6px;padding:14px 16px;margin-bottom:20px}
+.chart-title{font-size:12px;font-weight:600;color:var(--navy);margin-bottom:3px}
+.chart-sub{font-size:11px;color:var(--muted);margin-bottom:10px;line-height:1.4}
+.cleg{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:8px;font-size:11px;color:var(--muted)}
+.cleg span{display:flex;align-items:center;gap:4px}
+
+.path-box{background:var(--teal2);border-left:3px solid var(--teal);padding:14px 18px;border-radius:0 6px 6px 0;margin:20px 0;font-size:13.5px;color:#0A3328;line-height:1.7}
+.path-box strong{color:#04342C;font-weight:600}
+.path-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);margin:16px 0}
+.ps{background:var(--paper);padding:14px 16px}
+.ps-label{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600;margin-bottom:3px}
+.ps-val{font-family:'Playfair Display',serif;font-size:22px;font-weight:700}
+
+.sources{background:var(--paper);border:0.5px solid var(--rule);padding:14px 18px;border-radius:4px;font-size:11.5px;color:var(--muted);line-height:1.75;margin-top:28px}
+.sources strong{color:var(--ink);font-weight:600}
+
+@media(max-width:600px){
+  .hdr{padding:24px 18px 20px}
+  .chart-row{grid-template-columns:1fr}
+  .kpi-grid{grid-template-columns:1fr 1fr}
+}
+@media print{
+  body{background:#fff;font-size:13px}
+  .hdr,.kpi,.pstat,.path-box,.chart-block,.chart-block-full{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .tab{display:none}
+  .pcard{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="page" style="padding-top:0;padding-bottom:0">
+    <div class="hdr-eye">Innovations for Gospel Impact &nbsp;·&nbsp; Strategic Planning Dashboard</div>
+    <h1 class="hdr-title df">Digital Evangelism Initiative<br>Phased Roadmap &amp; Impact Model</h1>
+    <p class="hdr-sub">GMO + Jesus.net + 153 Collective &nbsp;·&nbsp; 2026&#8211;2033</p>
+    <div class="hdr-meta">
+      <span><strong>Data source:</strong> IGI Evangelism &amp; Discipleship Planning Sheet v4</span>
+      <span><strong>Updated:</strong> May 2026</span>
+      <span><strong>Conversion rate:</strong> 0.185% (Jesus.net validated)</span>
+    </div>
+  </div>
+</div>
+<div class="gold-rule"></div>
+
+<div class="page">
+
+<div class="kpi-grid">
+  <div class="kpi" style="border-top:3px solid var(--navy)">
+    <div class="kpi-label">7-year total views</div>
+    <div class="kpi-val" style="color:var(--navy)">4.0B</div>
+    <div class="kpi-sub">initiative + PATH combined</div>
+  </div>
+  <div class="kpi" style="border-top:3px solid var(--blue)">
+    <div class="kpi-label">Touchpoints (7yr)</div>
+    <div class="kpi-val" style="color:var(--blue)">61M</div>
+    <div class="kpi-sub">vs. GMO 20-yr target: 50M</div>
+  </div>
+  <div class="kpi" style="border-top:3px solid var(--teal)">
+    <div class="kpi-label">Active disciples (7yr)</div>
+    <div class="kpi-val" style="color:var(--teal)">7.5M</div>
+    <div class="kpi-sub">1.5M initiative + 6.0M PATH</div>
+  </div>
+  <div class="kpi" style="border-top:3px solid var(--amber)">
+    <div class="kpi-label">7-year total cost</div>
+    <div class="kpi-val" style="color:var(--amber)">$73.5M</div>
+    <div class="kpi-sub">$63.5M initiative + $10M PATH</div>
+  </div>
+  <div class="kpi" style="border-top:3px solid var(--green)">
+    <div class="kpi-label">Languages</div>
+    <div class="kpi-val" style="color:var(--green)">60</div>
+    <div class="kpi-sub">~77% of global internet users</div>
+  </div>
+  <div class="kpi" style="border-top:3px solid var(--gold)">
+    <div class="kpi-label">Yr-7 cost/active</div>
+    <div class="kpi-val" style="color:var(--gold)">$7.25</div>
+    <div class="kpi-sub">vs. GMO actual $10.20 today</div>
+  </div>
+</div>
+
+<div class="sec-label">Section 1</div>
+<div class="sec-title">Phase-by-phase breakdown</div>
+<p style="font-size:13.5px;color:var(--muted);margin-bottom:16px;line-height:1.65">Each phase builds on the last. If funding or partnership development stops at any phase, the infrastructure and languages completed continue to operate and produce disciples perpetually.</p>
+
+<div class="tabs">
+  <button class="tab active" onclick="showPhase(0)" id="t0">Phase 1 &mdash; Foundation (Yr 1&#8211;2)</button>
+  <button class="tab" onclick="showPhase(1)" id="t1">Phase 2 &mdash; Unreached scale-up (Yr 2&#8211;4)</button>
+  <button class="tab" onclick="showPhase(2)" id="t2">Phase 3 &mdash; Broadening (Yr 4&#8211;6)</button>
+  <button class="tab" onclick="showPhase(3)" id="t3">Phase 4 &mdash; Completion &amp; multiply (Yr 6&#8211;7+)</button>
+</div>
+<div class="pcard" id="phase-detail"></div>
+
+<div class="thin-rule"></div>
+
+<div class="sec-label">Section 2</div>
+<div class="sec-title">Annual impact — views, touchpoints, and active disciples</div>
+
+<div class="vital-legend">
+  <span><span class="vlsq" style="background:var(--navy)"></span>Views (L1 — gospel presentations delivered)</span>
+  <span><span class="vlsq" style="background:var(--blue)"></span>Touchpoints (L3 — self-identifies, gives contact info)</span>
+  <span><span class="vlsq" style="background:var(--teal)"></span>Active disciples (L4 — live missionary journey, 7+ engagements)</span>
+</div>
+
+<div class="chart-row">
+  <div class="chart-block">
+    <div class="chart-title">Annual views — initiative vs. PATH</div>
+    <div class="chart-sub">PATH unlocks 300&#8211;730M additional views/yr by removing systems bottleneck</div>
+    <div class="cleg">
+      <span><span class="vlsq" style="background:rgba(27,58,107,.6)"></span>Initiative views</span>
+      <span><span class="vlsq" style="background:rgba(15,110,86,.7)"></span>PATH-unlocked views</span>
+    </div>
+    <div style="position:relative;height:220px"><canvas id="c-views" role="img" aria-label="Stacked bar chart of annual gospel views. Initiative views decline as phases mature; PATH views grow from year 2 to 730M by year 7.">Annual views grow from 72M in year 1 to over 745M by year 7 with PATH.</canvas></div>
+  </div>
+  <div class="chart-block">
+    <div class="chart-title">Annual touchpoints</div>
+    <div class="chart-sub">Based on GMO historical rate: 1.52% of views become touchpoints (self-identifies)</div>
+    <div class="cleg">
+      <span><span class="vlsq" style="background:rgba(24,95,165,.6)"></span>Initiative TPs</span>
+      <span><span class="vlsq" style="background:rgba(24,95,165,.25)"></span>PATH TPs</span>
+    </div>
+    <div style="position:relative;height:220px"><canvas id="c-tp" role="img" aria-label="Stacked bar chart of annual touchpoints growing from 1M in year 1 to 11M by year 7 driven by PATH.">Annual touchpoints grow from 1.1M to 11.3M by year 7.</canvas></div>
+  </div>
+</div>
+
+<div class="chart-row">
+  <div class="chart-block">
+    <div class="chart-title">Annual active disciples added</div>
+    <div class="chart-sub">Initiative actives peak in Yr 2&#8211;3 as language rollout completes; PATH takes over as primary driver</div>
+    <div class="cleg">
+      <span><span class="vlsq" style="background:rgba(15,110,86,.7)"></span>Initiative actives</span>
+      <span><span class="vlsq" style="background:rgba(15,110,86,.3)"></span>PATH actives</span>
+    </div>
+    <div style="position:relative;height:220px"><canvas id="c-actives" role="img" aria-label="Stacked bar chart of annual active disciples. Initiative actives decline after year 3; PATH actives grow to 1.35M per year by year 7.">Active disciples added annually grow from 133K in year 1 to 1.38M by year 7.</canvas></div>
+  </div>
+  <div class="chart-block">
+    <div class="chart-title">Cost per active disciple — declining over time</div>
+    <div class="chart-sub">Infrastructure amortization + PATH leverage drives cost below GMO&#8217;s current $10.20 by year 5</div>
+    <div class="cleg">
+      <span><span class="vlsq" style="background:#854F0B"></span>Blended $/active</span>
+      <span><span class="vlsq" style="background:rgba(24,95,165,.4)"></span>GMO actual $10.20</span>
+    </div>
+    <div style="position:relative;height:220px"><canvas id="c-cost" role="img" aria-label="Line chart showing cost per active disciple falling from $37 in year 1 to $7.25 in year 7, crossing below GMO's confirmed $10.20 benchmark in year 5.">Cost per active falls from $37 to $7.25 over 7 years.</canvas></div>
+  </div>
+</div>
+
+<div class="chart-block-full">
+  <div class="chart-title">Cumulative impact trajectory — views, touchpoints, active disciples</div>
+  <div class="chart-sub">All three VITAL levels tracked cumulatively over 7 years. Shaded areas show with-PATH vs. initiative-only for actives.</div>
+  <div class="cleg">
+    <span><span class="vlsq" style="background:rgba(27,58,107,.55)"></span>Cumulative views (B, right axis)</span>
+    <span><span class="vlsq" style="background:rgba(24,95,165,.55)"></span>Cumulative touchpoints (M, right axis)</span>
+    <span><span class="vlsq" style="background:rgba(15,110,86,.8)"></span>Cumulative actives w/ PATH (K, left)</span>
+    <span><span class="vlsq" style="background:rgba(15,110,86,.3)"></span>Cumulative actives — initiative only (K, left)</span>
+  </div>
+  <div style="position:relative;height:300px"><canvas id="c-cumul" role="img" aria-label="Multi-line chart showing cumulative views reaching 4B, touchpoints reaching 61M, and active disciples reaching 7.5M with PATH versus 1.5M without PATH by year 7.">Cumulative 7-year impact: 4B views, 61M touchpoints, 7.5M active disciples with PATH.</canvas></div>
+</div>
+
+<div class="thin-rule"></div>
+
+<div class="sec-label">Section 3</div>
+<div class="sec-title">PATH infrastructure — why the economics shift</div>
+
+<div class="path-box">
+  <strong>The choke point problem:</strong> GMO currently delivers 1&#8211;1.3M gospel views per day but cannot effectively disciple a higher response volume with current systems. More advertising spend doesn&#8217;t help if the follow-up infrastructure can&#8217;t process the response. PATH is the shared AI-enabled discipleship infrastructure that removes this ceiling &#8212; for GMO, Jesus.net, and the broader 153 Collective ecosystem.
+</div>
+
+<div class="path-stats">
+  <div class="ps"><div class="ps-label">PATH investment</div><div class="ps-val" style="color:var(--navy)">$10M</div><div style="font-size:11.5px;color:var(--muted);margin-top:2px">over ~3 years</div></div>
+  <div class="ps"><div class="ps-label">Current daily views</div><div class="ps-val" style="color:var(--muted)">1&#8211;1.3M</div><div style="font-size:11.5px;color:var(--muted);margin-top:2px">systems ceiling hit</div></div>
+  <div class="ps"><div class="ps-label">PATH Phase 1 daily</div><div class="ps-val" style="color:var(--blue)">2M</div><div style="font-size:11.5px;color:var(--muted);margin-top:2px">730M views/year</div></div>
+  <div class="ps"><div class="ps-label">PATH Phase 2 daily</div><div class="ps-val" style="color:var(--teal)">3M</div><div style="font-size:11.5px;color:var(--muted);margin-top:2px">ecosystem scale</div></div>
+  <div class="ps"><div class="ps-label">Addl. views/yr unlocked</div><div class="ps-val" style="color:var(--blue)">300&#8211;730M</div><div style="font-size:11.5px;color:var(--muted);margin-top:2px">perpetual annual uplift</div></div>
+  <div class="ps"><div class="ps-label">PATH 3-yr actives</div><div class="ps-val" style="color:var(--teal)">1.825M</div><div style="font-size:11.5px;color:var(--muted);margin-top:2px">approaches GMO&#8217;s 20-yr total</div></div>
+</div>
+
+<div class="sources">
+  <strong>Sources:</strong> IGI Evangelism &amp; Discipleship Planning Sheet v4 (Google Sheets) &middot; IGI Digital Ministries Dashboard / Variance Portfolio (May 2026) &middot; Jamie, GMO leadership &#8212; confirmed actuals ($0.80/touchpoint, $10.20/active) &middot; Global Digital Gospel Movement proposal, Jesus.net + GMO (2024) &middot; VITAL Model definitions v.April 2025 &middot; PATH throughput estimates per GMO leadership<br>
+  <span style="color:#aaa;font-size:11px">Touchpoint estimates derived from GMO historical ratio: 50M touchpoints / 3.3B views = 1.52%. Conversion rate 0.185% validated by Jesus.net portfolio reported actuals.</span>
+</div>
+
+</div>
+
+<script>
+const PHASES=[
+  {name:"Phase 1 — Foundation",years:"Year 1–2",budget:"$10M",budgetNote:"$5M/yr",color:"#185FA5",
+   views:"610M",tp:"9.2M",actives:"1,128K",cpa:"$22.51",
+   infra:"PATH build begins · Core GMO/Jesus.net infrastructure · 10 languages with existing content and teams",
+   milestone:"A working 10-language discipleship platform is operational and self-sustaining. Even if the initiative stops here, these languages continue to produce disciples perpetually.",
+   langs:[{n:"English",t:""},{n:"Spanish",t:""},{n:"Portuguese",t:""},{n:"French",t:"m"},
+          {n:"German",t:"h"},{n:"Italian",t:"m"},{n:"Korean",t:""},{n:"Dutch",t:"m"},
+          {n:"Polish",t:""},{n:"Russian",t:"h"}]},
+  {name:"Phase 2 — Unreached scale-up",years:"Year 2–4",budget:"$25M",budgetNote:"$7.5–10M/yr",color:"#0F6E56",
+   views:"1,309M",tp:"19.8M",actives:"2,421K",cpa:"$10.33",
+   infra:"New partners join (153 Collective, YouVersion, OneHope) · PATH Phase 1 live (2M views/day) · 10 highest-unreached language populations added",
+   milestone:"1.3B+ unreached people now targeted. Arabic, Hindi, Chinese, Bengali — populations that are 90–99% unreached — have active discipleship pathways. Partnership coalition fully operational.",
+   langs:[{n:"Chinese (Mandarin)",t:"h"},{n:"Arabic",t:"h"},{n:"Hindi",t:"h"},{n:"Bengali",t:"h"},
+          {n:"Indonesian/Malay",t:"m"},{n:"Turkish",t:"h"},{n:"Vietnamese",t:"m"},{n:"Urdu",t:"h"},
+          {n:"Japanese",t:"h"},{n:"Persian/Farsi",t:"h"}]},
+  {name:"Phase 3 — Broadening",years:"Year 4–6",budget:"$40M",budgetNote:"$12–14M/yr",color:"#854F0B",
+   views:"1,380M",tp:"20.9M",actives:"2,554K",cpa:"$15.65",
+   infra:"PATH Phase 2 ecosystem scale (3M views/day) · South/SE Asian and African languages · Online-to-offline discipleship activation · Multiplication dynamics begin in Phase 1/2 languages",
+   milestone:"South Asian and African unreached populations activated. Telugu, Tamil, Marathi, Punjabi, Swahili, Hausa — languages representing hundreds of millions of unreached people — now have discipleship pathways.",
+   langs:[{n:"Telugu",t:"h"},{n:"Tamil",t:"h"},{n:"Marathi",t:"h"},{n:"Punjabi",t:"h"},
+          {n:"Tagalog",t:""},{n:"Swahili",t:"h"},{n:"Hausa",t:"h"},{n:"Yoruba",t:"m"},
+          {n:"Ukrainian",t:""},{n:"Thai",t:"h"}]},
+  {name:"Phase 4 — Completion & multiply",years:"Year 6–7+",budget:"$37M",budgetNote:"$10M/yr declining",color:"#3B6D11",
+   views:"746M",tp:"11.3M",actives:"1,379K",cpa:"$26.83",
+   infra:"Final language completions · Organic engagement intensification · Multiplication pathways prioritized · Content depth over acquisition breadth · PATH ecosystem fully mature",
+   milestone:"All 60 languages operational. Initiative transitions from acquisition to multiplication — loyals sharing the gospel, local church integration, organic compounding. Infrastructure cost per active continues falling toward $5–7 in years 8+.",
+   langs:[{n:"Malayalam",t:"m"},{n:"Czech",t:"m"},{n:"Greek",t:""},{n:"Romanian",t:""},
+          {n:"Hebrew",t:"h"},{n:"Hungarian",t:"m"},{n:"Swedish",t:"m"},{n:"Danish",t:"m"},
+          {n:"Finnish",t:"m"},{n:"Norwegian",t:"m"},{n:"Bulgarian",t:""},{n:"Slovak",t:""}]}
+];
+
+function showPhase(i){
+  document.querySelectorAll('.tab').forEach((t,j)=>{
+    t.classList.toggle('active',i===j);
+    if(i===j) t.style.background=PHASES[j].color;
+    else t.style.background='';
+  });
+  const p=PHASES[i];
+  const tierLegend=`<span style="font-size:10.5px;color:var(--muted);margin-top:6px;display:block"><span class="pill h" style="font-size:10px">red</span> = 90–99% unreached &nbsp; <span class="pill m" style="font-size:10px">amber</span> = 75–89% unreached</span>`;
+  document.getElementById('phase-detail').innerHTML=`
+    <div class="pcard-hdr">
+      <div class="pcard-title" style="color:${p.color}">${p.name}</div>
+      <div class="pcard-meta">${p.years} &nbsp;·&nbsp; ${p.budgetNote} &nbsp;·&nbsp; ${p.langs.length} languages</div>
+    </div>
+    <div class="pstat-grid">
+      <div class="pstat"><div class="pstat-label">Budget</div><div class="pstat-val" style="color:${p.color}">${p.budget}</div></div>
+      <div class="pstat"><div class="pstat-label">Views</div><div class="pstat-val" style="color:var(--navy)">${p.views}</div></div>
+      <div class="pstat"><div class="pstat-label">Touchpoints</div><div class="pstat-val" style="color:var(--blue)">${p.tp}</div></div>
+      <div class="pstat"><div class="pstat-label">Active disciples</div><div class="pstat-val" style="color:var(--teal)">${p.actives}</div></div>
+      <div class="pstat"><div class="pstat-label">Blended $/active</div><div class="pstat-val">${p.cpa}</div></div>
+    </div>
+    <p class="prose"><strong>Infrastructure this phase:</strong> ${p.infra}</p>
+    <p class="prose"><strong>Even if it stops here:</strong> ${p.milestone}</p>
+    <div class="pills">${p.langs.map(l=>`<span class="pill ${l.t}">${l.n}</span>`).join('')}</div>
+    ${tierLegend}
+  `;
+}
+showPhase(0);
+document.getElementById('t0').style.background=PHASES[0].color;
+
+const yrs=['Yr 1','Yr 2','Yr 3','Yr 4','Yr 5','Yr 6','Yr 7'];
+const iV=[72.0,237.9,232.7,175.9,47.6,32.7,15.6];
+const pV=[0,300,400,500,600,700,730];
+const iTP=[1091,3604,3526,2665,721,495,237];
+const pTP=[0,4545,6061,7576,9091,10606,11061];
+const iA=[133,440,430,325,88,60,29];
+const pA=[0,555,740,925,1110,1295,1351];
+const cpa=[37.52,5.02,6.41,8.00,10.02,10.33,7.25];
+
+const cumIA=[],cumFA=[],cumV_=[],cumTP_=[],cumC=[];
+let sIA=0,sFA=0,sV=0,sTP=0,sC=0;
+const costs=[5,5,7.5,10,12,14,10];
+for(let i=0;i<7;i++){
+  sIA+=iA[i];cumIA.push(Math.round(sIA));
+  sFA+=iA[i]+pA[i];cumFA.push(Math.round(sFA));
+  sV+=iV[i]+pV[i];cumV_.push(Math.round(sV*10)/10);
+  sTP+=iTP[i]+pTP[i];cumTP_.push(Math.round(sTP/100)/10);
+  sC+=costs[i];cumC.push(Math.round(sC*10)/10);
+}
+
+const gridColor='rgba(128,128,128,.12)';
+const baseOpts={responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}}};
+
+new Chart(document.getElementById('c-views'),{type:'bar',data:{labels:yrs,datasets:[
+  {label:'Initiative views (M)',data:iV,backgroundColor:'rgba(27,58,107,.65)',stack:'s'},
+  {label:'PATH views (M)',data:pV,backgroundColor:'rgba(15,110,86,.65)',stack:'s'}
+]},options:{...baseOpts,scales:{x:{stacked:true,grid:{display:false},ticks:{font:{size:11}}},y:{stacked:true,grid:{color:gridColor},ticks:{callback:v=>v+'M',font:{size:11}}}}}});
+
+new Chart(document.getElementById('c-tp'),{type:'bar',data:{labels:yrs,datasets:[
+  {label:'Initiative TPs (K)',data:iTP,backgroundColor:'rgba(24,95,165,.65)',stack:'s'},
+  {label:'PATH TPs (K)',data:pTP,backgroundColor:'rgba(24,95,165,.25)',stack:'s'}
+]},options:{...baseOpts,scales:{x:{stacked:true,grid:{display:false},ticks:{font:{size:11}}},y:{stacked:true,grid:{color:gridColor},ticks:{callback:v=>v>999?(v/1000).toFixed(1)+'M':v+'K',font:{size:11}}}}}});
+
+new Chart(document.getElementById('c-actives'),{type:'bar',data:{labels:yrs,datasets:[
+  {label:'Initiative actives (K)',data:iA,backgroundColor:'rgba(15,110,86,.75)',stack:'s'},
+  {label:'PATH actives (K)',data:pA,backgroundColor:'rgba(15,110,86,.3)',stack:'s'}
+]},options:{...baseOpts,scales:{x:{stacked:true,grid:{display:false},ticks:{font:{size:11}}},y:{stacked:true,grid:{color:gridColor},ticks:{callback:v=>v+'K',font:{size:11}}}}}});
+
+new Chart(document.getElementById('c-cost'),{type:'line',data:{labels:yrs,datasets:[
+  {label:'$/active',data:cpa.map(v=>Math.round(v*100)/100),borderColor:'#854F0B',backgroundColor:'rgba(133,79,11,.07)',fill:true,tension:.4,pointRadius:5},
+  {label:'GMO actual $10.20',data:[10.2,10.2,10.2,10.2,10.2,10.2,10.2],borderColor:'rgba(24,95,165,.45)',borderDash:[5,4],pointRadius:0,fill:false}
+]},options:{...baseOpts,scales:{x:{grid:{display:false},ticks:{font:{size:11}}},y:{grid:{color:gridColor},ticks:{callback:v=>'$'+v,font:{size:11}},min:0,max:42}}}});
+
+new Chart(document.getElementById('c-cumul'),{type:'line',data:{labels:['Start',...yrs],datasets:[
+  {label:'Actives w/ PATH (K)',data:[0,...cumFA],borderColor:'#0F6E56',backgroundColor:'rgba(15,110,86,.1)',fill:true,tension:.4,pointRadius:4,yAxisID:'yA'},
+  {label:'Actives initiative only (K)',data:[0,...cumIA],borderColor:'rgba(15,110,86,.45)',borderDash:[5,3],fill:false,tension:.4,pointRadius:3,yAxisID:'yA'},
+  {label:'Cum. views (B)',data:[0,...cumV_],borderColor:'rgba(27,58,107,.6)',borderDash:[3,3],fill:false,tension:.4,pointRadius:0,yAxisID:'yR'},
+  {label:'Cum. touchpoints (M)',data:[0,...cumTP_],borderColor:'rgba(24,95,165,.6)',borderDash:[6,2],fill:false,tension:.4,pointRadius:0,yAxisID:'yR'}
+]},options:{...baseOpts,scales:{
+  yA:{position:'left',grid:{color:gridColor},ticks:{callback:v=>v>999?(v/1000).toFixed(1)+'M':v+'K',font:{size:11}},title:{display:true,text:'Cumulative actives',font:{size:11}}},
+  yR:{position:'right',grid:{display:false},ticks:{callback:(v,i,t)=>{const isTP=v<100;return isTP?v+'M':v+'B';},font:{size:11}},title:{display:true,text:'Views (B) / TPs (M)',font:{size:11}}}
+}}});
+</script>
+</body></html>
